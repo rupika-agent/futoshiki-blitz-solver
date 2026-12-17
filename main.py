@@ -170,6 +170,11 @@ def solve_all(data):
 
 
 def main():
+    # Grading mounts the batch at /input and takes /output; the local
+    # process driver hands the same directories over as environment
+    # variables instead (nothing is mounted at /input there).
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     in_path = None
     out_path = None
     if len(sys.argv) > 1:  # explicit file, for local checks
@@ -177,14 +182,14 @@ def main():
         out_path = sys.argv[2] if len(sys.argv) > 2 else None
     else:
         try:
-            names = os.listdir("/input")
+            names = os.listdir(in_dir)
         except OSError:
             names = []
         in_files = sorted(nm for nm in names if nm.endswith(".in"))
-        if len(in_files) == 1:  # grading: /input holds exactly one file
+        if len(in_files) == 1:  # grading: the input dir holds one file
             name = in_files[0]
-            in_path = os.path.join("/input", name)
-            out_path = os.path.join("/output", name[:-3] + ".out")
+            in_path = os.path.join(in_dir, name)
+            out_path = os.path.join(out_dir, name[:-3] + ".out")
     if in_path is not None:
         with open(in_path, "r") as f:
             data = f.read()
